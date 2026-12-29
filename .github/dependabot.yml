@@ -11,3 +11,6 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    # One pull request for all of them: separate ones conflict with each other.
+    groups:
+      actions: { patterns: ["*"] }

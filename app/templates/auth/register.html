@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Register{% endblock %}
+{% block content %}
+  <h1>Register</h1>
+  <form method="post" class="narrow">
+    {{ form.hidden_tag() }}
+    {{ field(form.name) }}
+    {{ field(form.email) }}
+    {{ field(form.password) }}
+    {{ field(form.confirm) }}
+    {{ form.submit() }}
+  </form>
+{% endblock %}

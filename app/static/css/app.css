@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1f2328, #f0f6fc);
+  --muted: light-dark(#59636e, #9198a1);
+  --surface: light-dark(#ffffff, #161b22);
+  --page: light-dark(#f6f8fa, #0d1117);
+  --line: light-dark(#d1d9e0, #3d444d);
+  --accent: light-dark(#0b6e4f, #5fd3a5);
+  --on-accent: light-dark(#ffffff, #0d1117);
+  --danger: light-dark(#b42318, #ff8f87);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1 { line-height: 1.2; }
+.container { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+main.container { padding-block: 24px 64px; }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 12px; }
+.nav a { text-decoration: none; }
+.nav .brand { font-weight: 700; color: var(--text); }
+.spacer { flex: 1; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.actions { justify-content: flex-start; margin-top: 24px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 16px 0; }
+.card h2 { margin: 0; font-size: 1.15rem; }
+.card p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: var(--muted); }
+.error, .flash.error { color: var(--danger); }
+.flash { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.narrow { max-width: 400px; }
+input:not([type="checkbox"], [type="submit"]), select, textarea {
+  width: 100%; padding: 8px 10px; font: inherit; color: inherit;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}
+button, input[type="submit"], .button {
+  display: inline-block; padding: 8px 14px; font: inherit; font-weight: 600; text-decoration: none;
+  color: var(--on-accent); background: var(--accent); border: 0; border-radius: 6px; cursor: pointer;
+}
+button.link { padding: 0; font-weight: 400; color: var(--accent); background: none; }
+button.danger { color: var(--danger); background: none; border: 1px solid currentColor; }
+.search { display: flex; gap: 8px; }
+.pager { display: flex; justify-content: center; gap: 16px; }

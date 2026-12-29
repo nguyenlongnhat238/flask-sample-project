@@ -49,6 +49,8 @@ def update_post(post: Post, user: User, **changes) -> Post:
     _check_owner(post, user)
     if "category_id" in changes:
         _check_category(changes["category_id"])
+    if "title" in changes:
+        changes["title"] = changes["title"].strip()
     for field in ("title", "content", "category_id"):
         if field in changes:
             setattr(post, field, changes[field])

@@ -117,3 +117,34 @@ def test_openapi_document(client):
     paths = client.get("/api/openapi.json").json["paths"]
     assert "/api/v1/posts/{post_id}" in paths
     assert client.get("/api/docs").status_code == 200
+
+
+@pytest.mark.parametrize("path", ["posts", "categories", "questions"])
+def test_every_write_needs_a_token(client, path):
+    assert client.post(f"/api/v1/{path}", json={}).status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [
+        ("posts", {"title": "   ", "content": "x"}),
+        ("posts", {"title": "x" * 151, "content": "x"}),
+        ("categories", {"name": " "}),
+        ("questions", {"content": "  "}),
+    ],
+)
+def test_blank_or_long_values_are_refused(client, admin, token, path, body):
+    response = client.post(f"/api/v1/{path}", json=body, headers=token(admin.email))
+    assert response.status_code == 422
+
+
+def test_update_validates_input(client, user, post, token):
+    url = f"/api/v1/posts/{post.id}"
+    assert client.patch(url, json={"title": " "}, headers=token(user.email)).status_code == 422
+
+
+def test_odd_queries_never_break_the_list(client, post):
+    huge = "9" * 25
+    assert client.get(f"/api/v1/posts?page={huge}").status_code == 422
+    assert client.get(f"/posts/?page={huge}").status_code == 200
+    assert client.get("/api/v1/posts?q=%00").status_code in {200, 400}  # PostgreSQL refuses NUL

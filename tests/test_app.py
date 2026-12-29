@@ -30,6 +30,12 @@ def test_unknown_environment():
         create_app("staging")
 
 
+def test_production_is_the_default(monkeypatch):
+    monkeypatch.delenv("APP_ENV", raising=False)
+    monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "x" * 40)
+    assert create_app().debug is False
+
+
 def test_production_needs_a_secret_key(monkeypatch):
     monkeypatch.setattr(ProductionConfig, "SECRET_KEY", "")
     with pytest.raises(RuntimeError, match="SECRET_KEY is required"):
@@ -41,6 +47,7 @@ def test_production_cookies_are_secure(monkeypatch):
     monkeypatch.setattr(ProductionConfig, "TRUSTED_PROXIES", 1)
     app = create_app("production")
     assert app.config["SESSION_COOKIE_SECURE"] is True
+    assert app.config["REMEMBER_COOKIE_SECURE"] is True
     assert app.debug is False
 
 

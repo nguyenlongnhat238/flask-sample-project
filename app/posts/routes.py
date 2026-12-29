@@ -13,7 +13,7 @@ def index():
     search = request.args.get("q", "").strip()
     category = request.args.get("category", "")
     page = posts.list_posts(
-        page=request.args.get("page", 1, type=int),
+        page=min(request.args.get("page", 1, type=int), 100_000),
         per_page=current_app.config["PAGE_SIZE"],
         search=search,
         category=category,

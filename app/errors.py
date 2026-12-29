@@ -2,7 +2,8 @@
 
 from flask import Flask, jsonify, render_template, request
 from flask_wtf.csrf import CSRFError
-from werkzeug.exceptions import HTTPException
+from sqlalchemy.exc import DataError
+from werkzeug.exceptions import BadRequest, HTTPException
 
 from app.extensions import db, jwt
 from app.services.errors import ServiceError
@@ -45,6 +46,12 @@ def init_app(app: Flask) -> None:
     @app.errorhandler(CSRFError)
     def csrf_error(error: CSRFError):
         return http_error(error)
+
+    @app.errorhandler(DataError)
+    def data_error(_error: DataError):
+        """The database refused a value, for example text that contains a NUL character."""
+        db.session.rollback()
+        return http_error(BadRequest("A value in the request cannot be stored."))
 
     @app.errorhandler(ServiceError)
     def service_error(error: ServiceError):

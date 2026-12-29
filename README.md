@@ -114,8 +114,12 @@ Development needs no configuration. For production, copy `.env.example` to `.env
 | `WEB_PORT` | `8000` | Port on the host |
 | `WEB_CONCURRENCY` | `2` | Gunicorn workers |
 | `TRUSTED_PROXIES` | `1` in the production stack | Reverse proxies in front of the app |
+| `JWT_SECRET_KEY` | `SECRET_KEY` | Separate key for the tokens |
+| `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS` | `15`, `7` | Token lifetimes |
+| `AUTH_RATE_LIMIT` | `10 per minute` | Sign in and sign up, per address |
+| `SESSION_COOKIE_SECURE` | `true` | Set to `false` only to try the production stack without HTTPS |
 
-Outside Compose the app also reads `APP_ENV`, `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET_KEY`, `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS`, `AUTH_RATE_LIMIT` and `SESSION_COOKIE_SECURE`. See [`config.py`](config.py).
+Outside Compose the app also reads `DATABASE_URL`, `REDIS_URL` and `APP_ENV`, which is `production` unless you set it. See [`config.py`](config.py).
 
 ## Production
 
@@ -124,7 +128,23 @@ cp .env.example .env    # set SECRET_KEY and POSTGRES_PASSWORD
 docker compose -f compose.prod.yml up -d --build --wait
 ```
 
-The app listens on `127.0.0.1` only. Put a reverse proxy that terminates TLS in front of it, and keep `TRUSTED_PROXIES` equal to the number of proxies so that the client address is correct.
+Create the first administrator:
+
+```bash
+docker compose -f compose.prod.yml exec web flask --app wsgi create-admin
+```
+
+The app listens on `127.0.0.1` only. Put a reverse proxy that terminates TLS in front of it, and keep `TRUSTED_PROXIES` equal to the number of proxies. The proxy must set these headers itself, otherwise a client can fake its address and escape the rate limit:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
 
 Migrations run when the container starts. With more than one replica, set `RUN_MIGRATIONS=true` on one of them only.
 
@@ -133,6 +153,7 @@ Migrations run when the container starts. With more than one replica, set `RUN_M
 ```bash
 python3.14 -m venv .venv && . .venv/bin/activate
 pip install -r requirements/dev.txt
+export APP_ENV=development
 flask --app wsgi db upgrade   # SQLite in instance/app.db
 flask --app wsgi run --debug
 pytest --cov

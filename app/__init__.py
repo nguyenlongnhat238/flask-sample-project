@@ -11,7 +11,7 @@ from config import CONFIGS
 
 
 def create_app(config_name: str | None = None) -> Flask:
-    config_name = config_name or os.environ.get("APP_ENV", "development")
+    config_name = config_name or os.environ.get("APP_ENV", "production")
     if config_name not in CONFIGS:
         raise RuntimeError(f"Unknown APP_ENV {config_name!r}, use one of {sorted(CONFIGS)}")
 

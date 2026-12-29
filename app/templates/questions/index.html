@@ -1,36 +1,22 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Questions{% endblock %}
 {% block content %}
-    <span class="title">
-        <h1>{% block title %} Questions {% endblock %}</h1>
-    </span>
-    <div class="questions">
-        <h2>Questions Blueprint</h2>
-        <div class="question">
-            <div class="new-question">
-                <form method="POST">
-                    <p>
-                        <textarea id="q-content"
-                                name="content"
-                                placeholder="Question"
-                                cols="30" rows="3"></textarea>
-                    </p>
-                    <textarea id="q-answer"
-                            name="answer"
-                            placeholder="Answer"
-                            cols="30" rows="3"></textarea>
-                    <p><input type="submit"></p>
-                </form>
-            </div>
-            <div class="questions-list">
-                {% for question in questions %}
-                    <div class="question">
-                        <h4>{{ question.content }}</h4>
-                        <p>{{ question.answer }}</p>
-                        <hr>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
+  <h1>Questions</h1>
+  {% if current_user.is_authenticated %}
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ field(form.content, rows=3) }}
+      {{ field(form.answer, rows=3) }}
+      {{ form.submit() }}
+    </form>
+  {% endif %}
+  {% for question in questions %}
+    <article class="card">
+      <h2>{{ question.content }}</h2>
+      <p>{{ question.answer or "No answer yet." }}</p>
+    </article>
+  {% else %}
+    <p class="muted">No questions yet.</p>
+  {% endfor %}
 {% endblock %}

@@ -1,8 +1,10 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
+{% from "_macros.html" import post_card %}
 {% block content %}
-    <span class="title"><h1>{% block title %} The Home Page of FlaskApp {% endblock %}</h1></span>
-    <div class="content">
-        <h2>This is the main Flask blueprint</h2>
-    </div>
+  <h1>Flask Sample</h1>
+  <p>A starting point for Flask projects: web pages, a JSON API, accounts, tests and Docker.</p>
+  <h2>Latest posts</h2>
+  {% for post in posts %}{{ post_card(post) }}{% else %}
+    <p class="muted">No posts yet. Run <code>flask seed</code> to add sample data.</p>
+  {% endfor %}
 {% endblock %}

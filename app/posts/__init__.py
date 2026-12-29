@@ -1,6 +1,5 @@
 from flask import Blueprint
 
-bp = Blueprint('posts', __name__)
+bp = Blueprint("posts", __name__)
 
-
-from app.posts import routes
+from app.posts import routes  # noqa: E402, F401

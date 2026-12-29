@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+  <h1>{{ heading }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.category_id) }}
+    {{ field(form.content, rows=10) }}
+    {{ form.submit() }}
+  </form>
+{% endblock %}

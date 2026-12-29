@@ -1,0 +1,20 @@
+{% macro field(f, rows=None) %}
+  <div class="field">
+    {{ f.label }}
+    {% if rows %}{{ f(rows=rows) }}{% else %}{{ f() }}{% endif %}
+    {% for error in f.errors %}<p class="error">{{ error }}</p>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro post_card(post) %}
+  <article class="card">
+    <h2><a href="{{ url_for('posts.detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+    <p class="muted">
+      {{ post.author.name }}, {{ post.created_at.strftime("%d %b %Y") }}
+      {% if post.category %}in
+        <a href="{{ url_for('posts.index', category=post.category.slug) }}">{{ post.category.name }}</a>
+      {% endif %}
+    </p>
+    <p>{{ post.content | truncate(200) }}</p>
+  </article>
+{% endmacro %}
